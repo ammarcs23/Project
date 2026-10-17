@@ -4,7 +4,7 @@ import './ChatButton.css';
 
 // ── Groq AI Setup ────────────────────────────────────────
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GKEY     = ""; // Set your Groq API key here or via environment variable for security
+const GKEY     =  ""; // Set your Groq API key here or via environment variable for security
 const SYSTEM = `You are MediBot, a helpful AI assistant for MediCare+ Hospital.
 You help with:
 - General health questions and symptoms guidance
@@ -39,7 +39,7 @@ const askGroq = async (allMessages) => {
                 "Authorization": `Bearer ${GKEY}`
             },
             body: JSON.stringify({
-                model:       "llama-3.3-70b-versatile",
+                model:       "openai/gpt-oss-120b",
                 messages,
                 max_tokens:  400,
                 temperature: 0.7

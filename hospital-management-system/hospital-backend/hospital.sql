@@ -33,6 +33,7 @@ CREATE TABLE doctors (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+select * from doctors;
 -- ── 3. PATIENTS ────────────────────────────────
 CREATE TABLE patients (
     id          INT AUTO_INCREMENT PRIMARY KEY,
