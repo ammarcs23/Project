@@ -1,27 +1,56 @@
 // src/services/authService.js
-// Yeh file React frontend mein rakho: src/services/authService.js
+// Keep this file at: src/services/authService.js
 
-const API = 'http://localhost:5000/api';
+import { API_BASE } from '../config';
+
+const API = API_BASE;
+
+// ── Shared helper ─────────────────────────────
+// Always returns an object like { success, message, ... }
+// even if the server is unreachable or sends a non-JSON response.
+const postJSON = async (url, body) => {
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (!data) {
+            return {
+                success: false,
+                message: `Unexpected server response (HTTP ${res.status}).`,
+            };
+        }
+        return data;
+    } catch (err) {
+        return {
+            success: false,
+            message: 'Cannot connect to server. Please check your network.',
+        };
+    }
+};
 
 // ── Login ─────────────────────────────────────
-export const loginUser = async ({ email, password, role, doctorId }) => {
-    const res = await fetch(`${API}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role: role.toLowerCase(), doctorId })
+// Email is trimmed and lowercased (mobile keyboards often add a capital
+// letter or a trailing space). Password is sent exactly as typed.
+export const loginUser = ({ email, password, role, doctorId }) =>
+    postJSON(`${API}/auth/login`, {
+        email: String(email || '').trim().toLowerCase(),
+        password,
+        role: String(role || '').toLowerCase(),
+        doctorId,
     });
-    return res.json();
-};
 
 // ── Register (Patient) ───────────────────────
-export const registerUser = async ({ name, email, password }) => {
-    const res = await fetch(`${API}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
+export const registerUser = ({ name, email, password }) =>
+    postJSON(`${API}/auth/register`, {
+        name: String(name || '').trim(),
+        email: String(email || '').trim().toLowerCase(),
+        password,
     });
-    return res.json();
-};
 
 // ── Save token to localStorage ───────────────
 export const saveAuth = (token, user) => {
@@ -31,8 +60,12 @@ export const saveAuth = (token, user) => {
 
 // ── Get saved user ───────────────────────────
 export const getUser = () => {
-    const user = localStorage.getItem('hospital_user');
-    return user ? JSON.parse(user) : null;
+    try {
+        const user = localStorage.getItem('hospital_user');
+        return user ? JSON.parse(user) : null;
+    } catch {
+        return null;
+    }
 };
 
 // ── Get token ────────────────────────────────
