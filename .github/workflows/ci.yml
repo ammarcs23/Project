@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: hospital-backend
+        working-directory: hospital-management-system/hospital-backend
 
     services:
       mysql:
@@ -67,6 +67,9 @@ jobs:
           JWT_EXPIRES_IN=7d
           EMAIL_USER=test@test.com
           EMAIL_PASS=testpass
+          TWILIO_ACCOUNT_SID=ACtest00000000000000000000000000
+          TWILIO_AUTH_TOKEN=test_token
+          TWILIO_PHONE_NUMBER=+10000000000
           PORT=5000
           EOF
 
@@ -280,7 +283,7 @@ jobs:
 
       - name: Check project files
         run: |
-          for f in hospital-management-system/package.json hospital-backend/package.json; do
+          for f in hospital-management-system/package.json hospital-management-system/hospital-backend/package.json; do
             if [ -f "$f" ]; then
               echo "Found $f"
             else
@@ -291,10 +294,10 @@ jobs:
 
       - name: Check .env.example is documented
         run: |
-          if [ -f hospital-backend/.env.example ]; then
+          if [ -f hospital-management-system/hospital-backend/.env.example ]; then
             echo ".env.example exists"
           else
-            echo "::warning::No hospital-backend/.env.example found - consider adding one"
+            echo "::warning::No hospital-management-system/hospital-backend/.env.example found - consider adding one"
           fi
 
   # ─────────────────────────────────────────
