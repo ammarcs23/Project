@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL, API_BASE } from "../../config";
 
-const API   = "http://localhost:5000/api";
+const API   = `${API_BASE}`;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_KEY = "";//api key will  be added later
+const GROQ_KEY = process.env.REACT_APP_GROQ_KEY || "";
 
 const getToken = () => localStorage.getItem("hospital_token_patient");
 
@@ -87,7 +88,7 @@ function ConsultationModal({appt, onClose, onSaveAnalysis}) {
     const [aiRisk,   setAiRisk]   = useState(appt.ai_risk||"Low");
     const aiRef=useRef(); const drRef=useRef(); const chatPollRef=useRef();
     const ptToken = localStorage.getItem("hospital_token_patient");
-    const CHAT    = `http://localhost:5000/api/chat/${appt.id}`;
+    const CHAT    = `${API_BASE}/chat/${appt.id}`;
 
     const fmtT = (ts)=>new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 
@@ -142,7 +143,7 @@ Appointment with: ${appt.doctor_name} (${appt.specialty})`}]
     },[tab]);
 
     const now  = ()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-    const drAv = appt.doctor_avatar?`http://localhost:5000${appt.doctor_avatar}`:uiAv(appt.doctor_name,"0d4f4f");
+    const drAv = appt.doctor_avatar?`${API_URL}${appt.doctor_avatar}`:uiAv(appt.doctor_name,"0d4f4f");
     const ptAv = uiAv("Patient","14b8a6");
 
     // AI Assistant — patient asks, AI answers only
@@ -532,7 +533,7 @@ export default function BookAppointment() {
     const stepNum = {specialty:1,doctor:2,details:3,confirm:4};
     const filtAppts = apptFilter==="All"?appointments:appointments.filter(a=>a.status===apptFilter);
     const ptName  = patient?.name||user?.name||"Patient";
-    const ptAvImg = patient?.avatar?`http://localhost:5000${patient.avatar}`:uiAv(ptName,"14b8a6");
+    const ptAvImg = patient?.avatar?`${API_URL}${patient.avatar}`:uiAv(ptName,"14b8a6");
 
     return(
         <div style={{minHeight:"100vh",background:"#eaf1f3",fontFamily:"'DM Sans','Segoe UI',sans-serif"}}>
@@ -625,7 +626,7 @@ export default function BookAppointment() {
                                     : <div className="dr-pick-grid">
                                         {specDoctors.map(d=>(
                                             <div key={d.id} onClick={()=>{setSelectedDr(d);setSubstep("details");}} style={{display:"flex",alignItems:"center",gap:12,padding:"14px",border:"2px solid #f1f5f9",borderRadius:14,cursor:"pointer",background:"#fafafa",transition:"all 0.15s"}}>
-                                                <img src={d.avatar?`http://localhost:5000${d.avatar}`:uiAv(d.name,"0d4f4f")} alt={d.name} style={{width:52,height:52,borderRadius:"50%",objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
+                                                <img src={d.avatar?`${API_URL}${d.avatar}`:uiAv(d.name,"0d4f4f")} alt={d.name} style={{width:52,height:52,borderRadius:"50%",objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
                                                 <div style={{flex:1,minWidth:0}}>
                                                     <div style={{fontWeight:700,fontSize:14,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.name}</div>
                                                     <div style={{fontSize:12,color:"#64748b"}}>{d.specialty}</div>
@@ -646,7 +647,7 @@ export default function BookAppointment() {
                         {substep==="details"&&selectedDr&&(
                             <div>
                                 <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:20,background:"#f0fdfb",borderRadius:14,padding:"12px 16px",border:"1px solid #ccfbf1"}}>
-                                    <img src={selectedDr.avatar?`http://localhost:5000${selectedDr.avatar}`:uiAv(selectedDr.name,"0d4f4f")} alt="" style={{width:48,height:48,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
+                                    <img src={selectedDr.avatar?`${API_URL}${selectedDr.avatar}`:uiAv(selectedDr.name,"0d4f4f")} alt="" style={{width:48,height:48,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                                     <div style={{flex:1}}>
                                         <div style={{fontWeight:800,fontSize:15,color:"#0d4f4f"}}>{selectedDr.name}</div>
                                         <div style={{fontSize:12,color:"#64748b"}}>{selectedDr.specialty}{selectedDr.experience&&` · ${selectedDr.experience}`}{selectedDr.fee&&` · $${selectedDr.fee}/visit`}</div>
@@ -706,7 +707,7 @@ export default function BookAppointment() {
                                 <div style={{fontWeight:800,fontSize:15,color:"#0f172a",marginBottom:14}}>Review & Confirm</div>
                                 <div style={{background:"#f8fafc",borderRadius:14,padding:"16px 18px",marginBottom:14,border:"1px solid #e2e8f0"}}>
                                     <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:14,paddingBottom:14,borderBottom:"1px solid #e2e8f0"}}>
-                                        <img src={selectedDr.avatar?`http://localhost:5000${selectedDr.avatar}`:uiAv(selectedDr.name,"0d4f4f")} alt="" style={{width:46,height:46,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
+                                        <img src={selectedDr.avatar?`${API_URL}${selectedDr.avatar}`:uiAv(selectedDr.name,"0d4f4f")} alt="" style={{width:46,height:46,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                                         <div><div style={{fontWeight:800,fontSize:15,color:"#0f172a"}}>{selectedDr.name}</div><div style={{fontSize:12,color:"#64748b"}}>{selectedDr.specialty}</div></div>
                                     </div>
                                     <div className="confirm-grid">
@@ -749,7 +750,7 @@ export default function BookAppointment() {
                             <div key={a.id}>
                                 <div onClick={()=>setExpandedId(expandedId===a.id?null:a.id)} style={{padding:"14px 20px",cursor:"pointer",background:expandedId===a.id?"#f8fafc":"white",borderBottom:expandedId===a.id?"none":"1px solid #f1f5f9",transition:"background 0.15s"}}>
                                     <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-                                        <img src={a.doctor_avatar?`http://localhost:5000${a.doctor_avatar}`:uiAv(a.doctor_name,"6366f1")} alt="" style={{width:44,height:44,borderRadius:12,objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
+                                        <img src={a.doctor_avatar?`${API_URL}${a.doctor_avatar}`:uiAv(a.doctor_name,"6366f1")} alt="" style={{width:44,height:44,borderRadius:12,objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
                                         <div style={{flex:1,minWidth:140}}>
                                             <div style={{fontWeight:700,fontSize:14,color:"#0f172a"}}>{a.doctor_name}</div>
                                             <div style={{fontSize:12,color:"#94a3b8"}}>{a.specialty} · {fmtDate(a.date)} · {fmtTime(a.time_slot)}</div>

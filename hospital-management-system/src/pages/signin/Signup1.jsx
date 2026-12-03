@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Signup1.css";
+import { API_BASE } from "../../config";
 
-const API = "http://localhost:5000/api";
+const API = API_BASE;
 
 const RoleCard = ({ role, icon, desc, selected, onSelect }) => (
   <div className={`role-card ${selected?"selected":""}`} onClick={()=>onSelect(role)}>
@@ -42,8 +43,7 @@ export default function Signup1() {
   const [rememberMe,  setRememberMe]  = useState(false);
   const [error,       setError]       = useState("");
   const [success,     setSuccess]     = useState("");
-  const [loading,     setLoading]     = useState(false);
-  const [verifyId,    setVerifyId]    = useState(null);
+  const [loading,     setLoading]     = useState(false);
   const [otp,         setOtp]         = useState("");
   const [timer,       setTimer]       = useState(0);
   const [resending,   setResending]   = useState(false);
@@ -91,10 +91,10 @@ export default function Signup1() {
         if(!data.success){setError(data.message);setLoading(false);return;}
         setStep("verify"); startTimer(); setError("");
       } else {
-        const res  = await fetch(`${API}/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:form.email,password:form.password,role:role.toLowerCase(),doctorId:form.doctorId||undefined,rememberMe})});
+        const res  = await fetch(`${API}/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:form.email.trim().toLowerCase(),password:form.password,role:role.toLowerCase(),doctorId:form.doctorId||undefined,rememberMe})});
         const data = await res.json();
         if(!data.success){
-          if(data.requiresVerification){setVerifyId(data.userId);setStep("verify");startTimer();}
+          if(data.requiresVerification){setStep("verify");startTimer();}
           else setError(data.message);
           setLoading(false); return;
         }

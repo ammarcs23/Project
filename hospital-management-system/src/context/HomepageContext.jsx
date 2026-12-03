@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { API_BASE } from "../config";
 
 const defaultState = {
   // ── ANNOUNCEMENT ──
@@ -71,7 +72,7 @@ const defaultState = {
   brandName: "MediCare",
 };
 
-const API = "http://localhost:5000/api/admin";
+const API = `${API_BASE}/admin`;
 const HomepageContext = createContext(null);
 
 export function HomepageProvider({ children }) {

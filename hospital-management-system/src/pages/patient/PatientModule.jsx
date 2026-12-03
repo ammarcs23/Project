@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL, API_BASE } from "../../config";
 
-const API = "http://localhost:5000/api/patient";
+const API = `${API_BASE}/patient`;
 
 /* ── API Helper ── */
 const api = async (url, method="GET", body=null, isForm=false) => {
@@ -117,7 +118,7 @@ function EditProfileModal({ patient, onClose, onSave }) {
         confirmPass:"",
     });
     const [img,  setImg]  = useState(null);
-    const [prev, setPrev] = useState(patient.avatar ? `http://localhost:5000${patient.avatar}` : null);
+    const [prev, setPrev] = useState(patient.avatar ? `${API_URL}${patient.avatar}` : null);
     const [loading, setLoading] = useState(false);
     const [passErr, setPassErr] = useState("");
     const ref = useRef();
@@ -268,7 +269,7 @@ export default function PatientModule() {
 
                 {/* Patient card */}
                 <div style={{margin:"12px",background:"rgba(255,255,255,0.1)",borderRadius:12,padding:"12px",textAlign:"center"}}>
-                    <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`http://localhost:5000${patient.avatar}`):avatar(patient?.name||user.name)} alt="patient"
+                    <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`${API_URL}${patient.avatar}`):avatar(patient?.name||user.name)} alt="patient"
                         style={{width:50,height:50,borderRadius:"50%",objectFit:"cover",border:"2px solid rgba(255,255,255,0.4)",marginBottom:6}}/>
                     <div style={{color:"white",fontWeight:700,fontSize:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{patient?.name||user.name}</div>
                     <div style={{color:"rgba(255,255,255,0.5)",fontSize:11,marginTop:2}}>{patient?.blood_type||"Patient"}</div>
@@ -312,7 +313,7 @@ export default function PatientModule() {
                         <button onClick={()=>navigate("/book-appointment")} style={{background:"linear-gradient(120deg,#0d4f4f,#14b8a6)",color:"white",border:"none",borderRadius:10,padding:"8px 16px",fontWeight:700,fontSize:12,cursor:"pointer"}}>
                             + Book Appointment
                         </button>
-                        <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`http://localhost:5000${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:34,height:34,borderRadius:"50%",objectFit:"cover",border:"2px solid #14b8a6"}}/>
+                        <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`${API_URL}${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:34,height:34,borderRadius:"50%",objectFit:"cover",border:"2px solid #14b8a6"}}/>
                     </div>
                 </div>
 
@@ -344,7 +345,7 @@ export default function PatientModule() {
                                 {/* Profile Card */}
                                 <div style={{background:"white",borderRadius:16,padding:22,boxShadow:"0 1px 8px rgba(0,0,0,0.06)"}}>
                                     <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:16}}>
-                                        <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`http://localhost:5000${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:64,height:64,borderRadius:14,objectFit:"cover",border:"2px solid #ccfbf1",flexShrink:0}}/>
+                                        <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`${API_URL}${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:64,height:64,borderRadius:14,objectFit:"cover",border:"2px solid #ccfbf1",flexShrink:0}}/>
                                         <div>
                                             <div style={{fontWeight:800,fontSize:16,color:"#0f172a"}}>{patient?.name||user.name}</div>
                                             <div style={{fontSize:12,color:"#64748b",marginTop:2}}>{patient?.email||user.email}</div>
@@ -377,7 +378,7 @@ export default function PatientModule() {
                                           </div>
                                         : upcoming.slice(0,3).map((a,i)=>(
                                             <div key={a.id} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 0",borderBottom:i<Math.min(upcoming.length,3)-1?"1px solid #f1f5f9":"none"}}>
-                                                <img src={a.doctor_avatar?(a.doctor_avatar.startsWith("http")?a.doctor_avatar:`http://localhost:5000${a.doctor_avatar}`):avatar(a.doctor_name,"6366f1")} alt="" style={{width:38,height:38,borderRadius:10,objectFit:"cover",flexShrink:0,border:"1px solid #e2e8f0"}}/>
+                                                <img src={a.doctor_avatar?(a.doctor_avatar.startsWith("http")?a.doctor_avatar:`${API_URL}${a.doctor_avatar}`):avatar(a.doctor_name,"6366f1")} alt="" style={{width:38,height:38,borderRadius:10,objectFit:"cover",flexShrink:0,border:"1px solid #e2e8f0"}}/>
                                                 <div style={{flex:1,minWidth:0}}>
                                                     <div style={{fontWeight:700,fontSize:13,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.doctor_name}</div>
                                                     <div style={{fontSize:11,color:"#94a3b8"}}>{fmtDate(a.date)} · {fmtTime(a.time_slot)}</div>
@@ -421,7 +422,7 @@ export default function PatientModule() {
                                             {/* Row */}
                                             <div onClick={()=>setExpandedId(expandedId===a.id?null:a.id)}
                                                 style={{display:"flex",alignItems:"center",gap:12,padding:"14px 18px",cursor:"pointer"}}>
-                                                <img src={a.doctor_avatar?(a.doctor_avatar.startsWith("http")?a.doctor_avatar:`http://localhost:5000${a.doctor_avatar}`):avatar(a.doctor_name,"6366f1")} alt="" style={{width:46,height:46,borderRadius:12,objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
+                                                <img src={a.doctor_avatar?(a.doctor_avatar.startsWith("http")?a.doctor_avatar:`${API_URL}${a.doctor_avatar}`):avatar(a.doctor_name,"6366f1")} alt="" style={{width:46,height:46,borderRadius:12,objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
                                                 <div style={{flex:1,minWidth:0}}>
                                                     <div style={{fontWeight:700,fontSize:14,color:"#0f172a"}}>{a.doctor_name}</div>
                                                     <div style={{fontSize:12,color:"#64748b"}}>{a.specialty} · {fmtDate(a.date)} · {fmtTime(a.time_slot)}</div>
@@ -498,7 +499,7 @@ export default function PatientModule() {
                             </div>
                             <div style={{background:"white",borderRadius:20,padding:24,boxShadow:"0 1px 8px rgba(0,0,0,0.06)"}}>
                                 <div style={{display:"flex",alignItems:"center",gap:20,marginBottom:24,padding:18,background:"linear-gradient(120deg,#f0fdf9,#ccfbf1)",borderRadius:16}}>
-                                    <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`http://localhost:5000${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:80,height:80,borderRadius:"50%",objectFit:"cover",border:"4px solid #14b8a6",flexShrink:0}}/>
+                                    <img src={patient?.avatar?(patient.avatar.startsWith("http")?patient.avatar:`${API_URL}${patient.avatar}`):avatar(patient?.name||user.name)} alt="" style={{width:80,height:80,borderRadius:"50%",objectFit:"cover",border:"4px solid #14b8a6",flexShrink:0}}/>
                                     <div>
                                         <div style={{fontWeight:800,fontSize:18,color:"#0d4f4f"}}>{patient?.name||user.name}</div>
                                         <div style={{fontSize:13,color:"#0d9488",marginTop:2}}>{patient?.email||user.email}</div>

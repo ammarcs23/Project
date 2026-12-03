@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL, API_BASE } from "../../config";
 
-const API       = "http://localhost:5000/api/doctor";
+const API       = `${API_BASE}/doctor`;
 const GROQ_URL  = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_KEY  = process.env.REACT_APP_GROQ_KEY || "";
 
@@ -106,9 +107,9 @@ function OnlineConsultModal({ appt, onClose, onSaveAI }) {
     const lastIdRef = useRef(0);
 
     const drToken = localStorage.getItem("hospital_token_doctor");
-    const CHAT    = `http://localhost:5000/api/chat/${appt.id}`;
+    const CHAT    = `${API_BASE}/chat/${appt.id}`;
 
-    const ptAv = appt.patient_avatar ? `http://localhost:5000${appt.patient_avatar}` : uiAv(appt.patient_name);
+    const ptAv = appt.patient_avatar ? `${API_URL}${appt.patient_avatar}` : uiAv(appt.patient_name);
     const drAv = uiAv(appt.doctor_name||"Dr","0d4f4f");
     const fmtT = (ts) => new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 
@@ -326,7 +327,7 @@ ${chat}`}]
 /* ══ PATIENT DETAIL MODAL ══ */
 function PatientDetailModal({ patient, appointments, onClose }) {
     const [tab, setTab] = useState("info");
-    const ptAv = patient.avatar ? `http://localhost:5000${patient.avatar}` : (patient.patient_avatar ? `http://localhost:5000${patient.patient_avatar}` : uiAv(patient.name));
+    const ptAv = patient.avatar ? `${API_URL}${patient.avatar}` : (patient.patient_avatar ? `${API_URL}${patient.patient_avatar}` : uiAv(patient.name));
     const ptAppts = patient.appts || appointments.filter(a=>a.patient_id===patient.id || a.patient_id===patient.patient_id);
 
     return (
@@ -434,7 +435,7 @@ export default function DoctorDashboard() {
         if(d.success) {
             setDoctor(d.doctor);
             setProfForm({name:d.doctor.name,specialty:d.doctor.specialty,experience:d.doctor.experience||"",fee:d.doctor.fee||"",phone:d.doctor.phone||"",newPassword:"",confirmPass:""});
-            setProfPrev(d.doctor.avatar?(d.doctor.avatar.startsWith("http")?d.doctor.avatar:`http://localhost:5000${d.doctor.avatar}`):null);
+            setProfPrev(d.doctor.avatar?(d.doctor.avatar.startsWith("http")?d.doctor.avatar:`${API_URL}${d.doctor.avatar}`):null);
         }
         if(a.success) setAppointments(a.appointments);
         if(p.success) setPatients(p.patients);
@@ -568,7 +569,7 @@ export default function DoctorDashboard() {
         online:    appointments.filter(a=>a.visit_type==="online"&&(a.status==="Pending"||a.status==="Confirmed")).length,
     };
 
-    const drAv = doctor?.avatar?(doctor.avatar.startsWith("http")?doctor.avatar:`http://localhost:5000${doctor.avatar}`):uiAv(doctor?.name||"Dr","0d4f4f");
+    const drAv = doctor?.avatar?(doctor.avatar.startsWith("http")?doctor.avatar:`${API_URL}${doctor.avatar}`):uiAv(doctor?.name||"Dr","0d4f4f");
 
     return (
         <div style={{display:"flex",minHeight:"100vh",background:"#f0f7f6",fontFamily:"'DM Sans','Segoe UI',sans-serif"}}>
@@ -725,7 +726,7 @@ export default function DoctorDashboard() {
                                     ? <div style={{textAlign:"center",padding:"24px",color:"#94a3b8",fontSize:13}}>No appointments today. Enjoy the day! 🌿</div>
                                     : todayAppts.map(a=>(
                                         <div key={a.id} style={{display:"flex",alignItems:"center",gap:12,padding:"12px 16px",borderRadius:12,background:"#f8fafc",marginBottom:8,border:`1px solid ${a.visit_type==="online"?"#bfdbfe":"#f1f5f9"}`}}>
-                                            <img src={a.patient_avatar?(a.patient_avatar.startsWith("http")?a.patient_avatar:`http://localhost:5000${a.patient_avatar}`):uiAv(a.patient_name)} alt="" style={{width:42,height:42,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
+                                            <img src={a.patient_avatar?(a.patient_avatar.startsWith("http")?a.patient_avatar:`${API_URL}${a.patient_avatar}`):uiAv(a.patient_name)} alt="" style={{width:42,height:42,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                                             <div style={{flex:1}}>
                                                 <div style={{fontWeight:700,fontSize:13,color:"#0f172a"}}>{a.patient_name}</div>
                                                 <div style={{fontSize:11,color:"#94a3b8"}}>{fmtTime(a.time_slot)} · {a.problem?.substring(0,40)}</div>
@@ -808,7 +809,7 @@ export default function DoctorDashboard() {
                                 {filtAppts.map(a=>(
                                     <div key={a.id} style={{background:"white",borderRadius:16,padding:"16px 20px",boxShadow:"0 1px 8px rgba(0,0,0,0.06)",border:`1px solid ${a.status==="Confirmed"?"#bfdbfe":a.status==="Pending"?"#fde68a":a.status==="Completed"?"#bbf7d0":"#fecaca"}`}}>
                                         <div style={{display:"flex",alignItems:"flex-start",gap:12}}>
-                                            <img src={a.patient_avatar?(a.patient_avatar.startsWith("http")?a.patient_avatar:`http://localhost:5000${a.patient_avatar}`):uiAv(a.patient_name)} alt="" style={{width:48,height:48,borderRadius:"50%",objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
+                                            <img src={a.patient_avatar?(a.patient_avatar.startsWith("http")?a.patient_avatar:`${API_URL}${a.patient_avatar}`):uiAv(a.patient_name)} alt="" style={{width:48,height:48,borderRadius:"50%",objectFit:"cover",flexShrink:0,border:"2px solid #e2e8f0"}}/>
                                             <div style={{flex:1,minWidth:0}}>
                                                 <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:4}}>
                                                     <div style={{fontWeight:800,fontSize:14,color:"#0f172a"}}>{a.patient_name}</div>
@@ -868,7 +869,7 @@ export default function DoctorDashboard() {
                                   </div>
                                 : <div className="pt-grid">
                                     {derivedPatients.map(p=>{
-                                        const ptAv = p.avatar ? `http://localhost:5000${p.avatar}` : uiAv(p.name);
+                                        const ptAv = p.avatar ? `${API_URL}${p.avatar}` : uiAv(p.name);
                                         const ptAppts = (p.appts || appointments.filter(a=>a.patient_id===p.id));
                                         const lastAppt = ptAppts[0];
                                         return (

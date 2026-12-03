@@ -1,7 +1,7 @@
+import { API_BASE } from "../config";
 // src/services/authService.js
 // Keep this file at: src/services/authService.js
 
-import { API_BASE } from '../config';
 
 const API = API_BASE;
 
