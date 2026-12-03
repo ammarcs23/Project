@@ -1,97 +1,78 @@
-import {
-  loginUser,
-  registerUser,
-  saveAuth,
-  getUser,
-  getToken,
-  logout,
-} from './Authservice';
+import { API_BASE } from "../config";
+// src/services/authService.js
+// Keep this file at: src/services/authService.js
 
-// Helper: fake fetch that returns a JSON body
-const fakeFetch = (data, status = 200) =>
-  jest.fn().mockResolvedValue({ status, json: () => Promise.resolve(data) });
 
-describe('Authservice - API helpers', () => {
-  test('TC-01: loginUser trims and lowercases email and role before sending', async () => {
-    global.fetch = fakeFetch({ success: true });
+const API = API_BASE;
 
-    await loginUser({ email: '  Ali@Test.COM ', password: 'Secret1', role: 'Patient' });
+// ── Shared helper ─────────────────────────────
+// Always returns an object like { success, message, ... }
+// even if the server is unreachable or sends a non-JSON response.
+const postJSON = async (url, body) => {
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        });
 
-    const [url, options] = global.fetch.mock.calls[0];
-    const body = JSON.parse(options.body);
-    expect(url).toContain('/auth/login');
-    expect(options.method).toBe('POST');
-    expect(body.email).toBe('ali@test.com');
-    expect(body.role).toBe('patient');
-    expect(body.password).toBe('Secret1'); // password must not be changed
-  });
+        const data = await res.json().catch(() => null);
 
-  test('TC-01: loginUser returns the server response when it is valid JSON', async () => {
-    global.fetch = fakeFetch({ success: true, token: 'abc123' });
+        if (!data) {
+            return {
+                success: false,
+                message: `Unexpected server response (HTTP ${res.status}).`,
+            };
+        }
+        return data;
+    } catch (err) {
+        return {
+            success: false,
+            message: 'Cannot connect to server. Please check your network.',
+        };
+    }
+};
 
-    const result = await loginUser({ email: 'a@b.com', password: 'x', role: 'doctor' });
-
-    expect(result).toEqual({ success: true, token: 'abc123' });
-  });
-
-  test('TC-02: loginUser returns a failure message when the server sends non-JSON', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      status: 500,
-      json: () => Promise.reject(new Error('not json')),
+// ── Login ─────────────────────────────────────
+// Email is trimmed and lowercased (mobile keyboards often add a capital
+// letter or a trailing space). Password is sent exactly as typed.
+export const loginUser = ({ email, password, role, doctorId }) =>
+    postJSON(`${API}/auth/login`, {
+        email: String(email || '').trim().toLowerCase(),
+        password,
+        role: String(role || '').toLowerCase(),
+        doctorId,
     });
 
-    const result = await loginUser({ email: 'a@b.com', password: 'x', role: 'patient' });
-
-    expect(result).toEqual({
-      success: false,
-      message: 'Unexpected server response (HTTP 500).',
+// ── Register (Patient) ───────────────────────
+export const registerUser = ({ name, email, password }) =>
+    postJSON(`${API}/auth/register`, {
+        name: String(name || '').trim(),
+        email: String(email || '').trim().toLowerCase(),
+        password,
     });
-  });
 
-  test('loginUser returns a friendly message when the server is unreachable', async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error('network down'));
+// ── Save token to localStorage ───────────────
+export const saveAuth = (token, user) => {
+    localStorage.setItem('hospital_token', token);
+    localStorage.setItem('hospital_user', JSON.stringify(user));
+};
 
-    const result = await loginUser({ email: 'a@b.com', password: 'x', role: 'patient' });
+// ── Get saved user ───────────────────────────
+export const getUser = () => {
+    try {
+        const user = localStorage.getItem('hospital_user');
+        return user ? JSON.parse(user) : null;
+    } catch {
+        return null;
+    }
+};
 
-    expect(result.success).toBe(false);
-    expect(result.message).toMatch(/Cannot connect to server/);
-  });
+// ── Get token ────────────────────────────────
+export const getToken = () => localStorage.getItem('hospital_token');
 
-  test('TC-05: registerUser trims the name and lowercases the email', async () => {
-    global.fetch = fakeFetch({ success: true });
-
-    await registerUser({ name: '  Ahmed Khan ', email: ' AHMED@Mail.com ', password: 'Pass123' });
-
-    const [url, options] = global.fetch.mock.calls[0];
-    const body = JSON.parse(options.body);
-    expect(url).toContain('/auth/register');
-    expect(body.name).toBe('Ahmed Khan');
-    expect(body.email).toBe('ahmed@mail.com');
-  });
-});
-
-describe('Authservice - session storage', () => {
-  beforeEach(() => localStorage.clear());
-
-  test('saveAuth stores the token and user, and they can be read back', () => {
-    saveAuth('token-1', { name: 'Sara', role: 'patient' });
-
-    expect(getToken()).toBe('token-1');
-    expect(getUser()).toEqual({ name: 'Sara', role: 'patient' });
-  });
-
-  test('logout removes the token and user', () => {
-    saveAuth('token-1', { name: 'Sara' });
-
-    logout();
-
-    expect(getToken()).toBeNull();
-    expect(getUser()).toBeNull();
-  });
-
-  test('getUser returns null when the stored data is corrupted', () => {
-    localStorage.setItem('hospital_user', '{not valid json');
-
-    expect(getUser()).toBeNull();
-  });
-});
+// ── Logout ──────────────────────────────────
+export const logout = () => {
+    localStorage.removeItem('hospital_token');
+    localStorage.removeItem('hospital_user');
+};
