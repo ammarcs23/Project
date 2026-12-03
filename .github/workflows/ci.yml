@@ -5,6 +5,18 @@ on:
     branches: [ main, master, develop ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:        # Actions tab se manually "Run workflow" karne ke liye
+
+permissions:
+  contents: read
+
+# Naya push aane par purana run cancel ho jaye
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
 
 jobs:
 
@@ -14,6 +26,9 @@ jobs:
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hospital-backend
 
     services:
       mysql:
@@ -36,16 +51,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: hospital-backend/package-lock.json
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Install backend dependencies
-        working-directory: hospital-backend
         run: npm install
 
       - name: Create .env file
-        working-directory: hospital-backend
         run: |
           cat > .env << EOF
           DB_HOST=127.0.0.1
@@ -61,7 +72,7 @@ jobs:
 
       - name: Wait for MySQL to be ready
         run: |
-          until mysqladmin ping -h"127.0.0.1" -uroot -proot --silent; do
+          until mysqladmin ping -h127.0.0.1 -uroot -proot --silent; do
             echo "Waiting for MySQL..."
             sleep 2
           done
@@ -70,7 +81,7 @@ jobs:
       - name: Create database tables
         run: |
           mysql -h127.0.0.1 -uroot -proot hospital_db << 'SQL'
-          
+
           CREATE TABLE IF NOT EXISTS users (
             id INT AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(100) NOT NULL,
@@ -160,22 +171,26 @@ jobs:
           SQL
           echo "Tables created successfully!"
 
-      - name: Check backend starts without error
-        working-directory: hospital-backend
+      # Pehle ye step "|| echo" se hamesha pass ho jata tha. Ab server crash
+      # hoga to job fail hogi aur server.log print hoga.
+      - name: Start server and smoke test
         run: |
-          timeout 15 node -e "
-            process.env.NODE_ENV = 'test';
-            const app = require('./server.js');
-            setTimeout(() => {
-              console.log('✅ Backend started successfully!');
-              process.exit(0);
-            }, 8000);
-          " || echo "Backend check complete"
+          node server.js > server.log 2>&1 &
+          SERVER_PID=$!
+          sleep 8
+          if kill -0 $SERVER_PID 2>/dev/null; then
+            echo "Backend is running"
+            curl -s -o /dev/null -w "GET / -> HTTP %{http_code}\n" http://localhost:5000/ || true
+            kill $SERVER_PID
+          else
+            echo "Backend crashed on startup:"
+            cat server.log
+            exit 1
+          fi
 
-      - name: Run backend route tests
-        working-directory: hospital-backend
-        run: |
-          npm test --if-present || echo "No tests defined yet — skipping"
+      # --if-present: test script na ho to skip, lekin tests fail hon to job fail hogi
+      - name: Run backend tests
+        run: npm test --if-present
 
   # ─────────────────────────────────────────
   # JOB 2: Frontend (React Build)
@@ -183,6 +198,9 @@ jobs:
   frontend:
     name: Frontend Build
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hospital-management-system
 
     steps:
       - name: Checkout code
@@ -191,16 +209,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: hospital-management-system/package-lock.json  # ✅ FIXED
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Install frontend dependencies
-        working-directory: hospital-management-system  # ✅ FIXED
         run: npm install
 
       - name: Create frontend .env
-        working-directory: hospital-management-system  # ✅ FIXED
         run: |
           cat > .env << EOF
           REACT_APP_GROQ_KEY=dummy_key_for_build
@@ -208,26 +222,30 @@ jobs:
           EOF
 
       - name: Build React app
-        working-directory: hospital-management-system  # ✅ FIXED
         run: npm run build
         env:
-          CI: false
+          CI: false        # warnings ko errors na samjha jaye
 
       - name: Check build output exists
         run: |
-          if [ -d "hospital-management-system/build" ]; then  # ✅ FIXED
-            echo "✅ Build folder exists!"
-            ls -la hospital-management-system/build/
+          if [ -d build ]; then
+            echo "Build folder exists"
+            ls -la build/
           else
-            echo "❌ Build folder missing!"
+            echo "Build folder missing!"
             exit 1
           fi
+
+      - name: Run frontend tests
+        run: npm test --if-present -- --watchAll=false
+        env:
+          CI: true
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: react-build
-          path: hospital-management-system/build/  # ✅ FIXED
+          path: hospital-management-system/build/
           retention-days: 7
 
   # ─────────────────────────────────────────
@@ -244,42 +262,37 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: hospital-management-system/package-lock.json  # ✅ FIXED
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Install frontend deps
-        working-directory: hospital-management-system  # ✅ FIXED
+        working-directory: hospital-management-system
         run: npm install
 
-      - name: Check for ESLint errors
-        working-directory: hospital-management-system  # ✅ FIXED
-        run: npm run lint --if-present || echo "No lint script — skipping"
+      - name: ESLint (if lint script exists)
+        working-directory: hospital-management-system
+        run: npm run lint --if-present
 
-      - name: Check package.json exists (Frontend)
+      - name: Check project files
         run: |
-          if [ -f "hospital-management-system/package.json" ]; then  # ✅ FIXED
-            echo "✅ Frontend package.json found"
-            cat hospital-management-system/package.json | grep '"name"'
-          fi
+          for f in hospital-management-system/package.json hospital-backend/package.json; do
+            if [ -f "$f" ]; then
+              echo "Found $f"
+            else
+              echo "::error::Missing $f"
+              exit 1
+            fi
+          done
 
-      - name: Check package.json exists (Backend)
+      - name: Check .env.example is documented
         run: |
-          if [ -f "hospital-backend/package.json" ]; then
-            echo "✅ Backend package.json found"
-            cat hospital-backend/package.json | grep '"name"'
-          fi
-
-      - name: Check required env variables documented
-        run: |
-          if [ -f "hospital-backend/.env.example" ]; then
-            echo "✅ .env.example exists"
+          if [ -f hospital-backend/.env.example ]; then
+            echo ".env.example exists"
           else
-            echo "⚠️  No .env.example found — consider adding one"
+            echo "::warning::No hospital-backend/.env.example found - consider adding one"
           fi
 
   # ─────────────────────────────────────────
-  # JOB 4: Summary (sab jobs ke baad)
+  # JOB 4: Summary
   # ─────────────────────────────────────────
   summary:
     name: CI Summary
@@ -288,7 +301,7 @@ jobs:
     if: always()
 
     steps:
-      - name: Print CI Result
+      - name: Print CI result
         run: |
           echo "=============================="
           echo "  MediCare+ CI Pipeline Done  "
@@ -297,3 +310,7 @@ jobs:
           echo "Frontend : ${{ needs.frontend.result }}"
           echo "Quality  : ${{ needs.quality.result }}"
           echo "=============================="
+
+      - name: Fail if any job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
