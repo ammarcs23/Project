@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { API_URL, API_BASE } from "../../config";
 
 const API   = `${API_BASE}`;
@@ -456,6 +456,13 @@ export default function BookAppointment() {
     const [apptFilter,   setApptFilter]   = useState("All");
     const [expandedId,   setExpandedId]   = useState(null);
     const [chatAppt,     setChatAppt]     = useState(null);
+    const location = useLocation();
+useEffect(() => {
+    if (location.state?.chatAppt) {
+        setChatAppt(location.state.chatAppt);
+        window.history.replaceState({}, ""); // refresh par chat dobara na khule
+    }
+}, [location.state]);
 
     // UI
     const [toast,   setToast]   = useState(null);
