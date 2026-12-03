@@ -5,7 +5,7 @@ import {
   getUser,
   getToken,
   logout,
-} from './Authservice.test';
+} from './Authservice';
 
 // Helper: fake fetch that returns a JSON body
 const fakeFetch = (data, status = 200) =>
