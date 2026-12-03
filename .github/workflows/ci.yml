@@ -188,9 +188,15 @@ jobs:
             exit 1
           fi
 
-      # --if-present: test script na ho to skip, lekin tests fail hon to job fail hogi
+      # npm init ka default "test" script hamesha fail hota hai, is liye tests
+      # folder na ho to skip. Jest tests add karne ke baad ye step asal mein chalega.
       - name: Run backend tests
-        run: npm test --if-present
+        run: |
+          if [ -d tests ] || [ -d __tests__ ]; then
+            npm test
+          else
+            echo "No tests yet - skipping"
+          fi
 
   # ─────────────────────────────────────────
   # JOB 2: Frontend (React Build)
@@ -237,7 +243,7 @@ jobs:
           fi
 
       - name: Run frontend tests
-        run: npm test --if-present -- --watchAll=false
+        run: npm test --if-present -- --watchAll=false --passWithNoTests
         env:
           CI: true
 
