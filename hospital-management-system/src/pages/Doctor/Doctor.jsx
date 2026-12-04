@@ -4,7 +4,7 @@ import { API_URL, API_BASE } from "../../config";
 
 const API       = `${API_BASE}/doctor`;
 const GROQ_URL  = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_KEY  = process.env.REACT_APP_GROQ_KEY || "";
+const GROQ_KEY  = "";
 
 const api = async (url, method="GET", body=null, isForm=false) => {
     const token = localStorage.getItem("hospital_token_doctor");
@@ -39,7 +39,7 @@ const aiCall = async (system, messages, max_tokens=800) => {
         const res = await fetch(GROQ_URL, {
             method:"POST",
             headers:{ "Content-Type":"application/json", "Authorization":`Bearer ${GROQ_KEY}` },
-            body: JSON.stringify({ model:"llama-3.3-70b-versatile", messages:msgs, max_tokens, temperature:0.7 })
+            body: JSON.stringify({ model:"openai/gpt-oss-120b", messages:msgs, max_tokens, temperature:0.7 })
         });
         const d = await res.json();
         if(d.error) return `AI Error: ${d.error.message}`;
