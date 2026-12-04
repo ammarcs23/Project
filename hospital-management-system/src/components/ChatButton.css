@@ -265,7 +265,7 @@
     cursor: not-allowed;
 }
 
-Scrollbar Styling */ .chat-messages::-webkit-scrollbar {
+/* Scrollbar Styling */ .chat-messages::-webkit-scrollbar {
     width: 5px;
 }
 

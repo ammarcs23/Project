@@ -46,7 +46,7 @@
         background: #8b5cf6;
     }
 
-    Section Header */ .section-header {
+    /* Section Header */ .section-header {
         margin-bottom: 60px;
         position: relative;
         z-index: 2;
@@ -108,7 +108,7 @@
         height: 100%;
     }
 
-    Image Styles */ .doctor-image-wrapper {
+    /* Image Styles */ .doctor-image-wrapper {
         position: relative;
         height: 280px;
         overflow: hidden;
@@ -222,7 +222,7 @@
         z-index: 2;
     }
 
-    View All Button */ .view-all-container {
+    /* View All Button */ .view-all-container {
         margin-top: 60px;
     }
 

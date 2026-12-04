@@ -1,4 +1,4 @@
-    ImageSlider.css */ .slider-section {
+    /* ImageSlider.css */ .slider-section {
         width: 100%;
         overflow: hidden;
         background: #000;
@@ -108,7 +108,7 @@
         max-width: 500px;
     }
 
-    FIXED STATS SECTION */ .stats-container {
+    /* FIXED STATS SECTION */ .stats-container {
         display: flex;
         gap: 2rem;
         margin-bottom: 2.5rem;
@@ -195,7 +195,7 @@
         animation: pulse 2s infinite;
     }
 
-    Custom Carousel Controls */ .modern-control {
+    /* Custom Carousel Controls */ .modern-control {
         width: 48px;
         height: 48px;
         background: rgba(255, 255, 255, 0.1);
@@ -212,7 +212,7 @@
         transform: scale(1.1);
     }
 
-    Carousel Indicators */ .carousel-indicators {
+    /* Carousel Indicators */ .carousel-indicators {
         gap: 8px;
         margin-bottom: 2rem;
     }

@@ -110,7 +110,7 @@
         color: rgba(239, 68, 68, 0.1);
     }
 
-    Section Header */ .section-header {
+    /* Section Header */ .section-header {
         margin-bottom: 60px;
         position: relative;
         z-index: 2;
@@ -269,7 +269,7 @@
         filter: grayscale(0) invert(0) brightness(1);
     }
 
-    Address Details */ .address-details {
+    /* Address Details */ .address-details {
         margin-bottom: 30px;
     }
 

@@ -158,7 +158,7 @@
         transform: translateX(5px);
     }
 
-    Main Footer */ .footer-main {
+    /* Main Footer */ .footer-main {
         position: relative;
         z-index: 2;
         padding: 60px 0;
