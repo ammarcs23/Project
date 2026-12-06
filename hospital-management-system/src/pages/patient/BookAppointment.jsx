@@ -4,8 +4,7 @@ import { API_URL, API_BASE } from "../../config";
 
 const API   = `${API_BASE}`;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_KEY = "";
-
+const GROQ_KEY = process.env.REACT_APP_GROQ_KEY || "";
 const getToken = () => localStorage.getItem("hospital_token_patient");
 
 const apiCall = async (url, method="GET", body=null) => {
