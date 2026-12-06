@@ -181,7 +181,7 @@ const Footer = () => {
                                 <a href="#">Sitemap</a>
                             </div>
                             <p className="made-with">
-                                Developed with <FaHeart className="heart-icon" /> By Ammar Jahangir | Supervised by Mr.Muhammad Waseem
+                                Developed with <FaHeart className="heart-icon" /> By Ammar Jahangir
                             </p>
                         </Col>
                     </Row>
